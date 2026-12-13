@@ -4,7 +4,6 @@ async function main() {
   const [, , flag, prompt] = process.argv;
 
   const apiKey = process.env.OPENROUTER_API_KEY;
-  console.log("api key", apiKey)
   const baseURL =
     process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1";
   const model = process.env.OPENROUTER_MODEL ?? "anthropic/claude-haiku-4.5";
