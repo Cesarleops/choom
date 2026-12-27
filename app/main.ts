@@ -1,3 +1,4 @@
+import { file, spawn } from "bun";
 import OpenAI from "openai";
 
 async function main() {
@@ -48,9 +49,28 @@ async function main() {
     throw new Error("no choices in response");
   }
 
-  console.error("Logs from your program will appear here!");
+  const llmResponse = response.choices[0];
+  const toolCalls = llmResponse.message.tool_calls;
+  if (!toolCalls || toolCalls.length === 0) {
+    console.log(response.choices[0].message.content);
+    return;
+  }
+  const readToolCall = toolCalls?.find(
+    (tc) => tc.type === "function" && tc.function.name === "Read",
+  ) as OpenAI.ChatCompletionMessageFunctionToolCall;
 
-  console.log(response.choices[0].message.content);
+  if (readToolCall) {
+    try {
+      const toolParameters = JSON.parse(readToolCall.function.arguments);
+      const fileToRead = file(toolParameters.file_path);
+      const fileContent = await fileToRead.text();
+      console.log(fileContent);
+    } catch (e) {
+      throw new Error("Failed to parse read tool parameters", {
+        cause: e,
+      });
+    }
+  }
 }
 
 main();
